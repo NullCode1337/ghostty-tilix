@@ -1496,6 +1496,24 @@ pub const Window = extern struct {
         return @intFromBool(value != .tilix);
     }
 
+    fn formatTabSwitcherLabel(
+        self: *Self,
+        buf: *[64]u8,
+        selected_: ?*adw.TabPage,
+        n_pages: c_int,
+    ) ?[:0]const u8 {
+        const current: c_int = if (selected_) |selected|
+            self.private().tab_view.getPagePosition(selected) + 1
+        else
+            0;
+        return std.fmt.bufPrintSentinel(
+            buf,
+            "{d} / {d}",
+            .{ current, n_pages },
+            0,
+        ) catch null;
+    }
+
     /// The label of the tab switcher button of the tilix titlebar style,
     /// e.g. "2 / 3" for the second of three tabs.
     fn closureTabSwitcherLabel(
@@ -1503,17 +1521,8 @@ pub const Window = extern struct {
         selected_: ?*adw.TabPage,
         n_pages: c_int,
     ) callconv(.c) ?[*:0]const u8 {
-        const current: c_int = if (selected_) |selected|
-            self.private().tab_view.getPagePosition(selected) + 1
-        else
-            0;
         var buf: [64]u8 = undefined;
-        const str = std.fmt.bufPrintSentinel(
-            &buf,
-            "{d} / {d}",
-            .{ current, n_pages },
-            0,
-        ) catch return null;
+        const str = self.formatTabSwitcherLabel(&buf, selected_, n_pages) orelse return null;
         return glib.ext.dupeZ(u8, str);
     }
 
@@ -1538,11 +1547,13 @@ pub const Window = extern struct {
         // The tab switcher label depends on the position of the selected
         // page, which isn't a property we can bind to, so refresh it.
         const priv = self.private();
-        priv.tab_switcher_label.setLabel(closureTabSwitcherLabel(
-            self,
+        var buf: [64]u8 = undefined;
+        const str = self.formatTabSwitcherLabel(
+            &buf,
             priv.tab_view.getSelectedPage(),
             priv.tab_view.getNPages(),
-        ) orelse return);
+        ) orelse return;
+        priv.tab_switcher_label.setLabel(str.ptr);
     }
 
     pub fn setTitleOverride(self: *Self, title: ?[]const u8) void {
