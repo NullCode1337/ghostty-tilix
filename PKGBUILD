@@ -31,17 +31,13 @@ depends=(bzip2
 makedepends=(blueprint-compiler
              git
              pandoc-cli
-             'zig>=0.16')
+             'zig>=0.17')
 options=(!debug)
-source=("git+$url.git"
-        ghostty-llvm.patch)
-sha256sums=('SKIP'
-            '1df55089c6539501eab6c59b24625c016cd11c12f12d2181d72a5fb5b080502b')
+source=("git+$url.git")
+sha256sums=('SKIP')
 
 prepare() {
 	cd "$_pkgbase"
-	# https://github.com/ghostty-org/ghostty/discussions/11993#discussioncomment-17336660
-	patch -p1 -i ../ghostty-llvm.patch
 	ZIG_GLOBAL_CACHE_DIR="$srcdir/zig-global-cache/" ./nix/build-support/fetch-zig-cache.sh
 }
 
