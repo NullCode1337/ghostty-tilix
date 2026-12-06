@@ -872,7 +872,7 @@ pub fn SplitTree(comptime V: type) type {
             for (self.nodes, 0..) |node, i| switch (node) {
                 .leaf => {},
                 .split => |s| if (s.left == child or s.right == child) {
-                    return @enumFromInt(i);
+                    return @fromBackingInt(@intCast(i));
                 },
             };
             return null;
@@ -2215,7 +2215,7 @@ test "SplitTree: equalizeAt" {
                 s3.nodes[s.right.idx()] == .leaf and
                 s.layout == .horizontal)
             {
-                break :handle @enumFromInt(i);
+                break :handle @fromBackingInt(@intCast(i));
             },
         };
         return error.NotFound;
@@ -2223,7 +2223,7 @@ test "SplitTree: equalizeAt" {
 
     // Make all ratios lopsided.
     for (s3.nodes, 0..) |node, i| if (node == .split) {
-        s3.resizeInPlace(@enumFromInt(i), 0.25);
+        s3.resizeInPlace(@fromBackingInt(@intCast(i)), 0.25);
     };
 
     // Equalizing at C|D only affects that split since its parent is
